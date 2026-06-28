@@ -1,3 +1,6 @@
+Ok.
+
+```python
 """ Server.py - see README.md for details """
 
 import hashlib
@@ -27,8 +30,10 @@ MAX_BET = 100
 
 def create_account(conn):
     conn.send("Enter your username : ".encode())
+    conn.send("INPUT".encode())
     username = conn.recv(1024).decode()
     conn.send("Enter your password : ".encode())
+    conn.send("INPUT".encode())
     password = conn.recv(1024).decode()
     hashed_password = hashlib.sha256(password.encode()).hexdigest()
     accounts[username] = hashed_password
@@ -36,8 +41,10 @@ def create_account(conn):
 
 def login_account(conn):
     conn.send("Enter your username : ".encode())
+    conn.send("INPUT".encode())
     username = conn.recv(1024).decode()
     conn.send("Enter your password : ".encode())
+    conn.send("INPUT".encode())
     password = conn.recv(1024).decode()
     hashed_password = hashlib.sha256(password.encode()).hexdigest()
     if username in accounts.keys() and accounts[username] == hashed_password:
@@ -50,6 +57,7 @@ def login_account(conn):
 def connection(conn):
     while True:
         conn.send("Enter 1 to create an account, 2 to login, or 0 to exit: ".encode())
+        conn.send("INPUT".encode())
         choice = conn.recv(1024).decode()
         if choice == "1":
             create_account(conn)
@@ -65,6 +73,7 @@ def connection(conn):
 def deposit(conn):
     while True:
         conn.send("Select the amount you want to deposit : €".encode())
+        conn.send("INPUT".encode())
         amount = conn.recv(1024).decode()
         if amount.isdigit():
             amount = int(amount)
@@ -77,13 +86,14 @@ def deposit(conn):
     return amount
 
 
-def get_number_of_lines(conn): #The player chooses how many lines to bet on
-    while True: #The number of lines has to be valid
+def get_number_of_lines(conn):
+    while True:
         conn.send(f"Select the number of lines you want to bet on (1 - {MAX_LINES}): ".encode())
+        conn.send("INPUT".encode())
         lines = conn.recv(1024).decode()
-        if lines.isdigit(): #The number of lines must be a number
+        if lines.isdigit():
             lines = int(lines)
-            if 1 <= lines <= MAX_LINES:  #The number of lines has to be within the valid range
+            if 1 <= lines <= MAX_LINES:
                 break
             else:
                 conn.send(f"The number of lines has to be between 1 and {MAX_LINES}".encode())
@@ -91,13 +101,14 @@ def get_number_of_lines(conn): #The player chooses how many lines to bet on
             conn.send("The number of lines must be a number".encode())
     return lines
 
-def get_bet(conn): #The player chooses the amount he wants to bet on
-    while True: #The bet has to be valid
+def get_bet(conn):
+    while True:
         conn.send(f"What would you like to bet on each line? ({MIN_BET} - {MAX_BET}): ".encode())
+        conn.send("INPUT".encode())
         bet = conn.recv(1024).decode()
-        if bet.isdigit(): #The bet must be a number
+        if bet.isdigit():
             bet = int(bet)
-            if MIN_BET <= bet <= MAX_BET:  #The bet has to be within the valid range
+            if MIN_BET <= bet <= MAX_BET:
                 break
             else:
                 conn.send(f"The bet has to be between {MIN_BET} and {MAX_BET}".encode())
@@ -161,24 +172,23 @@ def main():
     print(f"Client connected from {addr}")
     logged_in = connection(conn)
     if logged_in:
-        balance = deposit(conn) 
+        balance = deposit(conn)
         while True:
             conn.send(f"Current balance is €{balance}".encode())
-            conn.send("Press enter to play (q to quit).".encode())
+            conn.send("Press enter to play (q to quit): ".encode())
+            conn.send("INPUT".encode())
             answer = conn.recv(1024).decode()
             if answer == "q":
                 break
             lines = get_number_of_lines(conn)
-            while True: #Keep asking until the bet is within the user's balance
+            while True:
                 bet = get_bet(conn)
                 total_bet = bet * lines
-
                 if total_bet > balance:
-                    conn.send(f"Your current balance is {balance}€, you don't have enough money to bet {total_bet}".encode())
+                    conn.send(f"Not enough balance to bet €{total_bet}.".encode())
                 else:
                     break
-                
-            conn.send(f"You are betting {bet}€ on {lines} lines. Total bet is equal to: {total_bet}€".encode())
+            conn.send(f"You are betting €{bet} on {lines} lines. Total: €{total_bet}".encode())
             grid, winnings = spin(bet, lines)
             conn.send(str(grid).encode())
             conn.send(f"You won €{winnings}".encode())
@@ -191,3 +201,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+```

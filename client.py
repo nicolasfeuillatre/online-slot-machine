@@ -17,9 +17,11 @@ def main():
     
     while True:
         message = client.recv(1024).decode()
-        print(message)
-        response = input()
-        client.send(response.encode())
+        if message == "INPUT": 
+            response = input()
+            client.send(response.encode())
+        else:
+            print(message)
 
 if __name__ == "__main__":
     main()
