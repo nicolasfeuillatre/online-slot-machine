@@ -1,6 +1,3 @@
-Ok.
-
-```python
 """ Server.py - see README.md for details """
 
 import hashlib
